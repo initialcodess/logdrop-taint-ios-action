@@ -1,0 +1,56 @@
+# Does every commit pin a customer copies name the current release?
+#
+# The README hands customers `uses: initialcodess/logdrop-taint-ios-action@<commit>`, and
+# examples/README.md fetches the installer and the panel script at `LOGDROP_ACTION_SHA`.
+# Both must name the commit the current release was cut at: the commit the tag
+# v<action.yml analyzer-version default> points to.
+#
+# The release job cannot write that hash: it creates the release commit, and a file
+# cannot name the commit that contains it. So after each release a human updates the
+# pins in a follow-up commit, and until then this job is red, by design. It prints the
+# exact commit expected.
+#
+# This job only tells you. It does NOT rewrite a pin: which commit customers are told to
+# use is a release decision, the same reason v1-tag.yml does not move `v1`.
+#
+# Right after a release pushes its pin commit, and before it moves its tag onto it, the
+# tag still names the commit before. The check then says "re-run" and prints no expected
+# value, because the one that tag gives would be wrong. Re-run it by hand once the
+# release has finished:
+#   gh workflow run commit-pins.yml --repo initialcodess/logdrop-taint-ios-action
+#
+# The logic is .github/scripts/commit-pins.sh, the same file as scripts/lib/commit-pins.sh
+# in the private analyzer repository, whose release job runs it before publishing.
+name: commit pins
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Catches a pin left behind by something other than a push.
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Commit pins name the current release
+    # Linux: git and grep only. Nothing is downloaded or run.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The tags, and the action.yml at a tag, are what the check compares against.
+          fetch-depth: 0
+
+      - name: The check's own tests
+        run: bash .github/scripts/test-commit-pins.sh
+
+      - name: Every commit pin names the current release
+        run: |
+          set -uo pipefail
+          . .github/scripts/commit-pins.sh
+          commit_pins_check .

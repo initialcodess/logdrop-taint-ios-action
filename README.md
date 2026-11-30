@@ -59,11 +59,15 @@ of expected checksums inside the commit you pin.
 rather than once, which is a reasonable thing to choose — it should just be a choice
 rather than the only option shown.
 
-The hash above is the commit `v1` pointed to when this README was last updated. `v1`
-moves with each release, so find the current one with:
+The hash above is the commit the current release was cut at: the one its version tag
+names. It is not necessarily the commit `v1` points to. `v1` also moves for documentation
+changes, including the one that updates this hash, and a file cannot name the commit
+that contains it. So after each release this hash is updated by hand, and a check in
+this repository stays red until it is. To look it up:
 
 ```bash
-gh api repos/initialcodess/logdrop-taint-ios-action/commits/v1 --jq .sha
+tag=$(gh release view --repo initialcodess/logdrop-taint-ios-action --json tagName --jq .tagName)
+gh api "repos/initialcodess/logdrop-taint-ios-action/commits/$tag" --jq .sha
 ```
 
 ## Using it without GitHub (your machine, your server)
