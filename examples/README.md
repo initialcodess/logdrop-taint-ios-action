@@ -24,8 +24,8 @@ step. Put them in your repository at `examples/` before using any recipe except 
 (which has [its own install step](#in-xcode)). From your repository root:
 
 ```bash
-REF=v1.26.0   # a release tag; use a full commit hash to pin harder
-BASE="https://raw.githubusercontent.com/initialcodess/logdrop-taint-ios-action/$REF/examples"
+LOGDROP_ACTION_SHA=6466f50054d759603d2ff67fc79cdbbb2fdf80af   # the commit of the current release
+BASE="https://raw.githubusercontent.com/initialcodess/logdrop-taint-ios-action/$LOGDROP_ACTION_SHA/examples"
 mkdir -p examples
 curl -fsSL -o examples/install-logdrop-taint.sh "$BASE/install-logdrop-taint.sh"
 curl -fsSL -o examples/report-to-panel.sh "$BASE/report-to-panel.sh"
@@ -38,6 +38,14 @@ commit you named fixes what it will accept. The local recipe (`local/scan.sh`) a
 fastlane recipe expect the same layout: the two scripts in `examples/`. Copy
 `local/scan.sh` to `examples/local/scan.sh`; the fastlane lane goes in your own
 `fastlane/Fastfile`, which sits at your repository root next to `examples/`.
+
+**Why a commit hash and not a tag.** What is stored at a commit never changes. A tag
+can move: our own release moves each version tag once, right after creating it, and
+version tags have been force-moved later than that before (the Android action's 1.2.0
+tag). And raw.githubusercontent.com caches by name, so after a tag moves it can keep
+serving the old file for minutes, which was measured on the Android action. The hash
+above is the commit the current release was cut at; the
+[README](../README.md#why-a-commit-hash-and-not-v1) shows how to look it up.
 
 ## Sending the report to the panel
 
@@ -147,8 +155,8 @@ caused them, so you see a leak while you are still writing it.
 `report-to-panel.sh` the panel step is skipped without a word. Once, in a terminal:
 
 ```bash
-REF=v1.26.0   # a release tag; use a full commit hash to pin harder
-BASE="https://raw.githubusercontent.com/initialcodess/logdrop-taint-ios-action/$REF/examples"
+LOGDROP_ACTION_SHA=6466f50054d759603d2ff67fc79cdbbb2fdf80af   # the commit of the current release
+BASE="https://raw.githubusercontent.com/initialcodess/logdrop-taint-ios-action/$LOGDROP_ACTION_SHA/examples"
 mkdir -p "$HOME/.logdrop"
 curl -fsSL -o "$HOME/.logdrop/install-logdrop-taint.sh" "$BASE/install-logdrop-taint.sh"
 curl -fsSL -o "$HOME/.logdrop/xcode-scan.sh" "$BASE/xcode/run-script-phase.sh"
